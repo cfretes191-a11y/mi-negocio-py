@@ -1,0 +1,9 @@
+{
+  "name": "MI NEGOCIO PY",
+  "short_name": "MI NEGOCIO PY",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#123d30",
+  "icons": []
+}

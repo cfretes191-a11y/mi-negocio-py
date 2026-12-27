@@ -1,0 +1,20 @@
+MI NEGOCIO PY - prototipo PWA de demostración
+
+Contenido:
+- index.html: interfaz adaptable y calculadora.
+- manifest.webmanifest: metadatos de instalación PWA.
+- sw.js: caché básica para funcionamiento offline después de la primera carga.
+
+Cómo probar:
+1. Descomprimir la carpeta.
+2. Abrir index.html para probar en computadora (algunas funciones PWA requieren servidor HTTPS).
+3. Para instalar como PWA, publicar la carpeta en un hosting HTTPS y abrir la URL desde Chrome/Edge; usar "Instalar aplicación" o "Añadir a pantalla de inicio".
+
+Limitaciones:
+- Los datos de prueba se guardan en el almacenamiento local del navegador.
+- No hay cuenta, base de datos en la nube, sincronización entre dispositivos ni monitoreo automático.
+- No hay proveedores/contactos verificados ni conexiones a Marketplace o WhatsApp.
+- No realizar compras basándose en los datos de ejemplo.
+
+Siguiente etapa para producción:
+backend + base de datos + autenticación + hosting HTTPS + sincronización + integraciones autorizadas y fuentes verificadas.

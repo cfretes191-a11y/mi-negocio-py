@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d30"><meta name="description" content="MI NEGOCIO PY - gestión de reventa">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MI NEGOCIO PY</title>
+<style>
+:root{--green:#123d30;--green2:#1d684c;--bg:#f3f6f4;--card:#fff;--ink:#17231d;--muted:#68766e;--line:#e1e9e3;--gold:#d9a441}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:#fff;padding:18px max(18px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:2}
+.brand{font-size:22px;font-weight:800;letter-spacing:.4px}.sub{color:#c9ded2;font-size:12px;margin-top:2px}
+main{max-width:1100px;margin:auto;padding:18px}.hero{background:linear-gradient(120deg,#123d30,#247653);color:white;border-radius:18px;padding:22px;margin-bottom:16px}.hero h1{font-size:24px;margin:0 0 8px}.hero p{color:#d8e9df;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat,.panel,.product{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:5px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;position:sticky;top:68px;background:var(--bg);z-index:1}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:10px;padding:10px 13px;color:var(--ink);font-weight:650}
+nav button.active,.primary{background:var(--green2);color:white;border-color:var(--green2)}
+h2{font-size:19px;margin:8px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{display:flex;flex-direction:column;gap:8px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{font-size:11px;background:#e4f2e9;color:#17623f;padding:5px 8px;border-radius:30px;font-weight:700}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;font-weight:650;color:var(--ink)}button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;background:#fff;margin:5px 0 12px}
+label{font-size:13px;font-weight:650} .field{margin:8px 0}.big{font-size:24px;font-weight:800;color:var(--green2)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}
+.notice{background:#fff7e8;border:1px solid #f0dfbd;padding:12px;border-radius:10px;color:#73551d;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+footer{max-width:1100px;margin:auto;padding:10px 18px 30px;color:var(--muted);font-size:12px}
+@media(max-width:650px){main{padding:13px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:11px}.stat strong{font-size:18px}.hero h1{font-size:21px}}
+</style></head>
+<body>
+<header><div class="brand">MI NEGOCIO PY</div><div class="sub">Panel de gestión comercial · prototipo local</div></header>
+<main>
+<section class="hero"><h1>Tu negocio, bajo control.</h1><p>Encontrá oportunidades, compará proveedores y calculá tus ganancias.</p></section>
+<div class="stats"><div class="stat"><small>Productos en revisión</small><strong id="count">0</strong></div><div class="stat"><small>Compras aprobadas</small><strong>0</strong></div><div class="stat"><small>Publicidad</small><strong>₲0</strong></div></div>
+<nav id="nav"></nav><section id="view"></section>
+</main><footer>Prototipo de prueba. Los datos se guardan únicamente en este navegador. No hay sincronización en la nube ni conexiones reales a proveedores todavía.</footer>
+<script>
+const pages=["Inicio","Radar","Competencia","Proveedores","Negociación","Rentabilidad","Inventario","Pedidos","CRM","Publicidad","Finanzas","Alertas"];
+let page="Radar", selected=localStorage.getItem("mnp_selected")||"Cable USB-C reforzado";
+let saved=JSON.parse(localStorage.getItem("mnp_saved")||"[]");
+const products=[
+{name:"Cable USB-C reforzado",score:88,desc:"Compacto · liviano · envío sencillo"},
+{name:"Soporte para celular",score:84,desc:"Compacto · almacenamiento sencillo"},
+{name:"Cargador USB-C 20W",score:79,desc:"Compacto · validar calidad y certificación"}];
+const nav=document.querySelector("#nav"),view=document.querySelector("#view");
+function money(n){return "₲"+Math.round(n||0).toLocaleString("es-PY")}
+function setPage(p){page=p;render()}
+function renderNav(){nav.innerHTML=pages.map(p=>`<button class="${p===page?'active':''}" data-page="${p}">${p}</button>`).join("");nav.querySelectorAll("button").forEach(b=>b.onclick=()=>setPage(b.dataset.page))}
+function field(label,id,val,type="number"){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${val}"></div>`}
+function render(){
+renderNav();document.querySelector("#count").textContent=saved.length;
+if(page==="Inicio") view.innerHTML=`<h2>Resumen</h2><div class="panel"><p>Bienvenido a tu panel de negocio.</p><p>Productos marcados: <b>${saved.length}</b></p><p>Capital y ventas aparecerán aquí cuando registres operaciones reales.</p></div>`;
+else if(page==="Radar") view.innerHTML=`<h2>Radar de productos</h2><p class="muted">Ejemplos para probar el recorrido. Puntajes ficticios.</p><div class="grid">${products.map(p=>`<article class="product"><div class="row"><b>${p.name}</b><span class="pill">${p.score}/100</span></div><small class="muted">${p.desc}</small><button class="primary" data-eval="${p.name}">${saved.includes(p.name)?"Abrir evaluación":"Agregar a mi lista"}</button></article>`).join("")}</div><p class="notice">El radar definitivo descartará productos grandes, pesados, caros o difíciles de enviar. Estos candidatos no son recomendaciones de compra verificadas.</p>`;
+else if(page==="Rentabilidad") view.innerHTML=`<h2>Evaluación: ${selected}</h2><div class="panel">${field("Cantidad","qty",10)}${field("Costo unitario (₲)","cost",15000)}${field("Precio de venta unitario (₲)","price",29000)}${field("Flete total hasta Capiatá (₲)","freight",30000)}${field("Embalaje por unidad (₲)","pack",1000)}<hr><div class="row"><span>Inversión estimada</span><b id="investment"></b></div><div class="row"><span>Venta potencial</span><b id="revenue"></b></div><div class="row"><span>Ganancia antes de otros gastos</span><b class="big" id="profit"></b></div><div class="row"><span>Margen estimado</span><b id="margin"></b></div></div><p class="notice">Faltan comisiones, impuestos aplicables, devoluciones y entrega al comprador. No es ganancia neta confirmada.</p>`;
+else if(page==="Proveedores") view.innerHTML=`<h2>Proveedores candidatos</h2><div class="grid">${["LUO PY · Ciudad del Este","Renovar · Ciudad del Este","El Triunfo · Asunción"].map(n=>`<article class="product"><b>${n}</b><small class="muted">Precio, stock, calidad, reseñas y flete a Capiatá pendientes de verificar.</small><span class="pill">Contacto por verificar</span><button data-contact="${n}">Preparar consulta</button></article>`).join("")}</div><p class="notice">No se muestran teléfonos ni WhatsApp sin verificar el canal oficial. El proveedor mejor evaluado se decidirá por costo puesto en Capiatá, calidad, reseñas, garantía y cumplimiento.</p>`;
+else if(page==="Negociación") view.innerHTML=`<h2>Negociación por volumen</h2><div class="panel"><p>Solicitar cotizaciones para ${selected}:</p><table><tr><th>Unidades</th><th>Precio unitario</th><th>Estado</th></tr>${[1,5,10,20,50,100].map(n=>`<tr><td>${n}</td><td>Pendiente</td><td>Por cotizar</td></tr>`).join("")}</table><p class="muted">Comparar descuentos reales, mínimo de compra, garantía, stock, flete y capital inmovilizado.</p><button id="quote">Preparar mensaje de cotización</button></div>`;
+else if(page==="Competencia") view.innerHTML=`<h2>Competencia local</h2><div class="panel"><p>Comparar precios publicados, promociones, ubicación, envío y reputación de vendedores.</p><span class="pill">Investigación real pendiente</span></div>`;
+else if(page==="Inventario") view.innerHTML=`<h2>Inventario y reposición</h2><div class="panel"><b>Stock inicial sugerido para probar: 10–20 unidades</b><p class="muted">La reposición se calculará con ventas reales, rotación y plazo de abastecimiento. Toda compra requiere tu aprobación.</p></div>`;
+else if(page==="Pedidos"||page==="CRM") view.innerHTML=`<h2>${page==="CRM"?"CRM y clientes":"Pedidos y entregas"}</h2><div class="panel"><ol><li>Consulta recibida y canal de origen.</li><li>Producto y precio enviado.</li><li>Interés y seguimiento.</li><li>Pedido, pago y envío.</li><li>Entrega, devolución y ganancia.</li></ol><p class="muted">La conexión de WhatsApp requerirá una integración autorizada. No se accede a chats personales automáticamente.</p></div>`;
+else if(page==="Publicidad") view.innerHTML=`<h2>Publicidad orgánica</h2><div class="panel"><b>${selected}</b><p>Consultá disponibilidad y precio. Escribinos para conocer opciones de entrega en Capiatá y Central.</p><p class="muted">Confirmar precio, stock y características antes de publicar.</p><button id="adcopy">Copiar texto de ejemplo</button></div>`;
+else if(page==="Finanzas") view.innerHTML=`<h2>Finanzas</h2><div class="grid"><div class="stat"><small>Ventas registradas</small><strong>₲0</strong></div><div class="stat"><small>Ganancia neta</small><strong>₲0</strong></div></div>`;
+else if(page==="Alertas") view.innerHTML=`<h2>Alertas</h2><div class="panel"><label><input id="alerts" type="checkbox" checked style="width:auto"> Activar alertas de demostración</label><p class="muted">Ejemplos: nueva cotización, cambio de precio, stock bajo y riesgo de proveedor.</p></div>`;
+view.querySelectorAll("[data-eval]").forEach(b=>b.onclick=()=>{selected=b.dataset.eval;if(!saved.includes(selected))saved.push(selected);localStorage.setItem("mnp_saved",JSON.stringify(saved));localStorage.setItem("mnp_selected",selected);setPage("Rentabilidad")});
+view.querySelectorAll("[data-contact]").forEach(b=>b.onclick=()=>alert("Contacto oficial pendiente de verificación. No se inventará un número."));
+const ids=["qty","cost","price","freight","pack"];ids.forEach(id=>{let e=document.getElementById(id);if(e)e.addEventListener("input",calc)});
+if(document.getElementById("quote"))document.getElementById("quote").onclick=()=>alert("Consulta preparada como ejemplo. Falta conectar un canal para enviarla.");
+if(document.getElementById("adcopy"))document.getElementById("adcopy").onclick=()=>navigator.clipboard?.writeText(`${selected}. Consultá disponibilidad y precio. Entregas según zona.`);
+}
+function calc(){let q=+qty.value||0,c=+cost.value||0,s=+price.value||0,f=+freight.value||0,p=+pack.value||0;let inv=q*c+f+q*p,rev=q*s,profit=rev-inv;document.getElementById("investment").textContent=money(inv);document.getElementById("revenue").textContent=money(rev);document.getElementById("profit").textContent=money(profit);document.getElementById("margin").textContent=(rev?profit/rev*100:0).toFixed(1)+"%"}
+render();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
+</body></html>
