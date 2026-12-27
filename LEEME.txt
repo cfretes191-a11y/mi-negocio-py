@@ -18,3 +18,11 @@ Limitaciones:
 
 Siguiente etapa para producción:
 backend + base de datos + autenticación + hosting HTTPS + sincronización + integraciones autorizadas y fuentes verificadas.
+
+
+ACTUALIZACION 1.1 - RAMA DESARROLLO
+- La evaluación de cada producto ahora abre una sección de inteligencia de proveedores.
+- Permite registrar cotizaciones recibidas y comparar precio unitario más flete prorrateado.
+- Los datos se guardan localmente en el navegador.
+- La búsqueda automática, reseñas externas y verificación de proveedores todavía requieren integraciones; no se simulan datos reales.
+- Esta versión debe subirse únicamente a la rama desarrollo para pruebas.

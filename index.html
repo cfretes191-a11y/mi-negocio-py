@@ -37,6 +37,8 @@ footer{max-width:1100px;margin:auto;padding:10px 18px 30px;color:var(--muted);fo
 const pages=["Inicio","Radar","Competencia","Proveedores","Negociación","Rentabilidad","Inventario","Pedidos","CRM","Publicidad","Finanzas","Alertas"];
 let page="Radar", selected=localStorage.getItem("mnp_selected")||"Cable USB-C reforzado";
 let saved=JSON.parse(localStorage.getItem("mnp_saved")||"[]");
+let supplierQuotes=JSON.parse(localStorage.getItem("mnp_supplier_quotes")||"{}");
+let researchNote="";
 const products=[
 {name:"Cable USB-C reforzado",score:88,desc:"Compacto · liviano · envío sencillo"},
 {name:"Soporte para celular",score:84,desc:"Compacto · almacenamiento sencillo"},
@@ -50,6 +52,7 @@ function render(){
 renderNav();document.querySelector("#count").textContent=saved.length;
 if(page==="Inicio") view.innerHTML=`<h2>Resumen</h2><div class="panel"><p>Bienvenido a tu panel de negocio.</p><p>Productos marcados: <b>${saved.length}</b></p><p>Capital y ventas aparecerán aquí cuando registres operaciones reales.</p></div>`;
 else if(page==="Radar") view.innerHTML=`<h2>Radar de productos</h2><p class="muted">Ejemplos para probar el recorrido. Puntajes ficticios.</p><div class="grid">${products.map(p=>`<article class="product"><div class="row"><b>${p.name}</b><span class="pill">${p.score}/100</span></div><small class="muted">${p.desc}</small><button class="primary" data-eval="${p.name}">${saved.includes(p.name)?"Abrir evaluación":"Agregar a mi lista"}</button></article>`).join("")}</div><p class="notice">El radar definitivo descartará productos grandes, pesados, caros o difíciles de enviar. Estos candidatos no son recomendaciones de compra verificadas.</p>`;
+else if(page==="Evaluación") view.innerHTML=renderEvaluation();
 else if(page==="Rentabilidad") view.innerHTML=`<h2>Evaluación: ${selected}</h2><div class="panel">${field("Cantidad","qty",10)}${field("Costo unitario (₲)","cost",15000)}${field("Precio de venta unitario (₲)","price",29000)}${field("Flete total hasta Capiatá (₲)","freight",30000)}${field("Embalaje por unidad (₲)","pack",1000)}<hr><div class="row"><span>Inversión estimada</span><b id="investment"></b></div><div class="row"><span>Venta potencial</span><b id="revenue"></b></div><div class="row"><span>Ganancia antes de otros gastos</span><b class="big" id="profit"></b></div><div class="row"><span>Margen estimado</span><b id="margin"></b></div></div><p class="notice">Faltan comisiones, impuestos aplicables, devoluciones y entrega al comprador. No es ganancia neta confirmada.</p>`;
 else if(page==="Proveedores") view.innerHTML=`<h2>Proveedores candidatos</h2><div class="grid">${["LUO PY · Ciudad del Este","Renovar · Ciudad del Este","El Triunfo · Asunción"].map(n=>`<article class="product"><b>${n}</b><small class="muted">Precio, stock, calidad, reseñas y flete a Capiatá pendientes de verificar.</small><span class="pill">Contacto por verificar</span><button data-contact="${n}">Preparar consulta</button></article>`).join("")}</div><p class="notice">No se muestran teléfonos ni WhatsApp sin verificar el canal oficial. El proveedor mejor evaluado se decidirá por costo puesto en Capiatá, calidad, reseñas, garantía y cumplimiento.</p>`;
 else if(page==="Negociación") view.innerHTML=`<h2>Negociación por volumen</h2><div class="panel"><p>Solicitar cotizaciones para ${selected}:</p><table><tr><th>Unidades</th><th>Precio unitario</th><th>Estado</th></tr>${[1,5,10,20,50,100].map(n=>`<tr><td>${n}</td><td>Pendiente</td><td>Por cotizar</td></tr>`).join("")}</table><p class="muted">Comparar descuentos reales, mínimo de compra, garantía, stock, flete y capital inmovilizado.</p><button id="quote">Preparar mensaje de cotización</button></div>`;
@@ -59,12 +62,50 @@ else if(page==="Pedidos"||page==="CRM") view.innerHTML=`<h2>${page==="CRM"?"CRM 
 else if(page==="Publicidad") view.innerHTML=`<h2>Publicidad orgánica</h2><div class="panel"><b>${selected}</b><p>Consultá disponibilidad y precio. Escribinos para conocer opciones de entrega en Capiatá y Central.</p><p class="muted">Confirmar precio, stock y características antes de publicar.</p><button id="adcopy">Copiar texto de ejemplo</button></div>`;
 else if(page==="Finanzas") view.innerHTML=`<h2>Finanzas</h2><div class="grid"><div class="stat"><small>Ventas registradas</small><strong>₲0</strong></div><div class="stat"><small>Ganancia neta</small><strong>₲0</strong></div></div>`;
 else if(page==="Alertas") view.innerHTML=`<h2>Alertas</h2><div class="panel"><label><input id="alerts" type="checkbox" checked style="width:auto"> Activar alertas de demostración</label><p class="muted">Ejemplos: nueva cotización, cambio de precio, stock bajo y riesgo de proveedor.</p></div>`;
-view.querySelectorAll("[data-eval]").forEach(b=>b.onclick=()=>{selected=b.dataset.eval;if(!saved.includes(selected))saved.push(selected);localStorage.setItem("mnp_saved",JSON.stringify(saved));localStorage.setItem("mnp_selected",selected);setPage("Rentabilidad")});
+view.querySelectorAll("[data-eval]").forEach(b=>b.onclick=()=>{selected=b.dataset.eval;if(!saved.includes(selected))saved.push(selected);localStorage.setItem("mnp_saved",JSON.stringify(saved));localStorage.setItem("mnp_selected",selected);setPage("Evaluación")});
+view.querySelectorAll("[data-research]").forEach(b=>b.onclick=()=>{researchNote="La búsqueda automática todavía no está conectada. Podés registrar cotizaciones recibidas y el comparador calculará el costo total y ordenará los datos ingresados.";render();});
+if(document.getElementById("addSupplier"))document.getElementById("addSupplier").onclick=addSupplier;
+view.querySelectorAll("[data-delete-supplier]").forEach(b=>b.onclick=()=>{let a=supplierQuotes[selected]||[];a.splice(+b.dataset.deleteSupplier,1);supplierQuotes[selected]=a;localStorage.setItem("mnp_supplier_quotes",JSON.stringify(supplierQuotes));render()});
 view.querySelectorAll("[data-contact]").forEach(b=>b.onclick=()=>alert("Contacto oficial pendiente de verificación. No se inventará un número."));
 const ids=["qty","cost","price","freight","pack"];ids.forEach(id=>{let e=document.getElementById(id);if(e)e.addEventListener("input",calc)});
 if(document.getElementById("quote"))document.getElementById("quote").onclick=()=>alert("Consulta preparada como ejemplo. Falta conectar un canal para enviarla.");
 if(document.getElementById("adcopy"))document.getElementById("adcopy").onclick=()=>navigator.clipboard?.writeText(`${selected}. Consultá disponibilidad y precio. Entregas según zona.`);
+if(document.getElementById("goProfit"))document.getElementById("goProfit").onclick=()=>setPage("Rentabilidad");
+if(document.getElementById("backRadar"))document.getElementById("backRadar").onclick=()=>setPage("Radar");
 }
+
+function renderEvaluation(){
+ const quotes=supplierQuotes[selected]||[];
+ const ranked=[...quotes].map((q,i)=>({...q,i,total:(+q.price||0)+(+q.freight||0)/Math.max(1,+q.qty||1)})).sort((a,b)=>a.total-b.total);
+ const best=ranked[0];
+ return `<h2>Evaluación inteligente: ${selected}</h2>
+ <div class="panel"><div class="row"><b>Inteligencia de proveedores</b><span class="pill">Registro de cotizaciones</span></div>
+ <p class="muted">Prioridad de búsqueda: Central → resto de Paraguay → importación si resulta más conveniente.</p>
+ <button class="primary" id="addSupplier">+ Registrar cotización de proveedor</button>
+ <button data-research="1">Investigar proveedores ahora</button>
+ <p class="notice">${researchNote||"La investigación automática de proveedores todavía requiere conectar fuentes externas. No se muestran proveedores, precios ni reseñas inventados."}</p>
+ </div>
+ <div class="panel"><h3>Comparador de proveedores</h3>
+ ${quotes.length?`<div style="overflow-x:auto"><table><tr><th>Proveedor</th><th>Ubicación</th><th>Precio/u.</th><th>Flete total</th><th>Costo puesto/u.</th><th>Calificación</th><th>Garantía</th><th>Fuente</th><th></th></tr>${ranked.map(q=>`<tr><td>${escapeHtml(q.name)}</td><td>${escapeHtml(q.location||"No indicada")}</td><td>${money(+q.price)}</td><td>${money(+q.freight)}</td><td><b>${money(q.total)}</b></td><td>${q.rating?escapeHtml(q.rating)+"/5":"Sin dato"}</td><td>${escapeHtml(q.warranty||"No indicada")}</td><td>${escapeHtml(q.source||"No indicada")}</td><td><button data-delete-supplier="${q.i}">Quitar</button></td></tr>`).join("")}</table></div>
+ <p><b>Menor costo registrado:</b> ${escapeHtml(best.name)} — ${money(best.total)} por unidad, según los datos ingresados.</p>`:`<p class="muted">Todavía no hay cotizaciones registradas para este producto.</p>`}
+ </div>
+ <div class="panel"><h3>Cómo se determina la recomendación</h3><ul><li><b>Más económico:</b> menor costo puesto en Capiatá (precio + flete prorrateado).</li><li><b>Más conveniente:</b> se evaluará costo, calidad, reputación verificable, garantía y cumplimiento cuando existan datos suficientes.</li><li><b>Menor riesgo:</b> requiere evidencia de garantía, reseñas y cumplimiento.</li></ul><p class="notice">Las cotizaciones ingresadas son datos proporcionados por el usuario, no verificaciones independientes. Una calificación sin fuente no se considera evidencia.</p></div>
+ <div class="actions"><button class="primary" id="goProfit">Abrir calculadora de rentabilidad</button><button id="backRadar">Volver al radar</button></div>`;
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addSupplier(){
+ const name=prompt("Nombre del proveedor (no inventar):");if(!name)return;
+ const location=prompt("Ubicación (ciudad/departamento):")||"";
+ const price=prompt("Precio unitario en guaraníes:");if(price===null||!Number.isFinite(+price)||+price<0){alert("Ingresá un precio válido.");return;}
+ const freight=prompt("Flete total hasta Capiatá (₲). Si no sabés, escribí 0:");if(freight===null||!Number.isFinite(+freight)||+freight<0){alert("Ingresá un flete válido.");return;}
+ const qty=prompt("Cantidad cotizada:","1");if(qty===null||!Number.isFinite(+qty)||+qty<1){alert("Ingresá una cantidad válida.");return;}
+ const rating=prompt("Calificación verificada sobre 5 (dejar vacío si no hay):")||"";
+ const warranty=prompt("Garantía / condiciones (o 'No indicada'):")||"No indicada";
+ const source=prompt("Fuente o enlace de la cotización:")||"No indicada";
+ supplierQuotes[selected]=supplierQuotes[selected]||[];supplierQuotes[selected].push({name,location,price:+price,freight:+freight,qty:+qty,rating,warranty,source});
+ localStorage.setItem("mnp_supplier_quotes",JSON.stringify(supplierQuotes));researchNote="Cotización registrada localmente. Verificá proveedor, precio y condiciones antes de comprar.";render();
+}
+
 function calc(){let q=+qty.value||0,c=+cost.value||0,s=+price.value||0,f=+freight.value||0,p=+pack.value||0;let inv=q*c+f+q*p,rev=q*s,profit=rev-inv;document.getElementById("investment").textContent=money(inv);document.getElementById("revenue").textContent=money(rev);document.getElementById("profit").textContent=money(profit);document.getElementById("margin").textContent=(rev?profit/rev*100:0).toFixed(1)+"%"}
 render();
 </script>
